@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ brand }} — {{ tagline }}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
+  <style>
+:root {
+  --bg-a: #071c1a;
+  --bg-b: #0f3830;
+  --surface: rgba(255, 255, 255, 0.06);
+  --surface-strong: rgba(255, 255, 255, 0.1);
+  --border: rgba(255, 255, 255, 0.14);
+  --border-strong: rgba(255, 255, 255, 0.24);
+  --ink: #eaf5f0;
+  --ink-dim: #a4c7bc;
+  --muted: #78a196;
+  --brand: #7ce3c2;
+  --brand-2: #3aa38c;
+  --brand-3: #1e8973;
+  --ok: #7ce3c2;
+  --warn: #ffcb70;
+  --danger: #ff9a8c;
+  --radius: 18px;
+  --radius-sm: 10px;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+html { background: var(--bg-a); }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter,
+               "Helvetica Neue", Arial, sans-serif;
+  color: var(--ink);
+  min-height: 100vh;
+  overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
+  background: transparent;
+}
+/* fixed viewport-filling gradient so scroll never reveals a bare bg */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(1200px 700px at 85% -10%, rgba(58,163,140,0.40), transparent 60%),
+    radial-gradient(900px 600px at -10% 20%, rgba(124,227,194,0.22), transparent 60%),
+    linear-gradient(160deg, var(--bg-a), var(--bg-b));
+  pointer-events: none;
+}
+
+/* floating background orbs (pure CSS, no external assets) */
+.bg-orb {
+  position: fixed;
+  border-radius: 50%;
+  filter: blur(90px);
+  opacity: 0.35;
+  pointer-events: none;
+  z-index: 0;
+}
+.orb-1 { width: 520px; height: 520px; background: #3aa38c; top: -140px; right: -120px; }
+.orb-2 { width: 420px; height: 420px; background: #7ce3c2; bottom: -180px; left: -100px; opacity: 0.22; }
+.orb-3 { width: 340px; height: 340px; background: #1e8973; top: 40%; left: 55%; opacity: 0.18; }
+
+.topbar {
+  position: relative; z-index: 2;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 20px 36px;
+  border-bottom: 1px solid var(--border);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  background: rgba(6, 24, 22, 0.55);
+}
+.brand {
+  display: flex; align-items: center; gap: 12px;
+}
+.brand .logo {
+  width: 38px; height: 38px; border-radius: 12px;
+  background: linear-gradient(135deg, rgba(124,227,194,0.16), rgba(30,137,115,0.30));
+  display: grid; place-items: center;
+  border: 1px solid var(--border-strong);
+}
+.brand strong {
+  font-size: 15px; letter-spacing: 0.4px; display: block;
+}
+.brand em {
+  display: block; font-style: normal;
+  font-size: 11.5px; color: var(--ink-dim);
+  letter-spacing: 0.3px;
+  margin-top: 2px;
+}
+
+.chip {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 8px 14px; border-radius: 999px;
+  font-size: 12px; font-weight: 500;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+}
+.chip-ok { color: var(--ok); }
+.chip-ok .dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--ok); box-shadow: 0 0 10px var(--ok);
+  animation: pulse 2s infinite;
+}
+@keyframes pulse { 0%,100% {opacity:1;} 50% {opacity:0.4;} }
+.chip-warn { color: var(--warn); }
+
+main {
+  position: relative; z-index: 1;
+  max-width: 840px;
+  margin: 0 auto;
+  padding: 60px 24px 80px;
+  width: 100%;
+  flex: 1;
+}
+
+.hero { text-align: center; margin-bottom: 44px; }
+.badge {
+  display: inline-block;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+  color: var(--brand);
+  background: rgba(124, 227, 194, 0.10);
+  border: 1px solid rgba(124, 227, 194, 0.28);
+  margin-bottom: 22px;
+}
+.hero h1 {
+  font-size: 52px; line-height: 1.05; margin: 0 0 18px;
+  font-weight: 700; letter-spacing: -0.02em;
+}
+.grad {
+  background: linear-gradient(120deg, #7ce3c2, #3aa38c 70%);
+  -webkit-background-clip: text; background-clip: text;
+  color: transparent;
+}
+.lede {
+  color: var(--ink-dim);
+  font-size: 16.5px;
+  line-height: 1.65;
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+/* glass card */
+.glass {
+  background: linear-gradient(180deg,
+              rgba(255,255,255,0.075),
+              rgba(255,255,255,0.035));
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 28px;
+  box-shadow: 0 40px 90px -30px rgba(0,0,0,0.55),
+              inset 0 1px 0 rgba(255,255,255,0.08);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
+.field { margin-bottom: 18px; }
+.field label {
+  display: block; font-size: 11.5px; letter-spacing: 1.4px;
+  text-transform: uppercase; color: var(--ink-dim); margin-bottom: 8px;
+  font-weight: 600;
+}
+
+input[type="text"] {
+  width: 100%;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 16px;
+  color: var(--ink);
+  background: rgba(0,0,0,0.20);
+  transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+}
+input[type="text"]::placeholder { color: rgba(164, 199, 188, 0.45); }
+input[type="text"]:focus {
+  outline: none;
+  border-color: var(--brand);
+  background: rgba(0,0,0,0.30);
+  box-shadow: 0 0 0 4px rgba(124, 227, 194, 0.14);
+}
+
+.drop {
+  position: relative;
+  border: 1.5px dashed var(--border-strong);
+  border-radius: var(--radius-sm);
+  padding: 26px 18px;
+  text-align: center;
+  transition: border-color 0.2s, background 0.2s;
+  background: rgba(0,0,0,0.18);
+  cursor: pointer;
+}
+.drop.dragging {
+  border-color: var(--brand);
+  background: rgba(124, 227, 194, 0.08);
+}
+.drop input[type="file"] {
+  position: absolute; inset: 0; opacity: 0; cursor: pointer;
+}
+.drop-inner { color: var(--ink-dim); }
+.drop-inner svg { color: var(--brand); margin-bottom: 8px; }
+.drop-inner p { margin: 4px 0; font-size: 14.5px; }
+.drop-inner strong { color: var(--ink); }
+.hint { font-size: 12px; color: var(--muted) !important; margin-top: 2px !important; }
+
+.filelist {
+  list-style: none; padding: 0; margin: 14px 0 0;
+  display: flex; flex-wrap: wrap; gap: 6px; justify-content: center;
+}
+.filelist li {
+  background: rgba(124, 227, 194, 0.12);
+  color: var(--brand);
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  border: 1px solid rgba(124, 227, 194, 0.28);
+}
+
+.submit-row {
+  display: flex; align-items: center; gap: 18px; flex-wrap: wrap;
+  margin-top: 22px;
+}
+
+button, .btn {
+  border: none; cursor: pointer;
+  font-family: inherit;
+  font-size: 15px; font-weight: 600;
+  padding: 13px 22px;
+  border-radius: var(--radius-sm);
+  text-decoration: none;
+  display: inline-flex; align-items: center; gap: 10px;
+  transition: transform 0.05s, box-shadow 0.2s, background 0.2s;
+}
+button, .btn.primary {
+  background: linear-gradient(135deg, var(--brand), var(--brand-2));
+  color: #062822;
+  box-shadow: 0 12px 26px -12px rgba(124, 227, 194, 0.55);
+}
+button:hover:not(:disabled),
+.btn.primary:hover {
+  box-shadow: 0 16px 32px -12px rgba(124, 227, 194, 0.70);
+  transform: translateY(-1px);
+}
+button:disabled {
+  background: rgba(255,255,255,0.10);
+  color: var(--muted);
+  cursor: not-allowed;
+  box-shadow: none;
+}
+.btn.ghost {
+  background: transparent;
+  color: var(--ink-dim);
+  border: 1px solid var(--border-strong);
+}
+.btn.ghost:hover { color: var(--ink); border-color: var(--brand); }
+
+.status-line {
+  color: var(--ink-dim); font-size: 13.5px;
+  display: flex; align-items: center; gap: 8px;
+}
+.status-line.err { color: var(--danger); }
+.status-line.ok { color: var(--ok); }
+.spinner {
+  width: 14px; height: 14px;
+  border: 2px solid rgba(124,227,194,0.25);
+  border-top-color: var(--brand);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.result {
+  margin-top: 26px;
+  padding: 20px;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(135deg,
+              rgba(124, 227, 194, 0.14),
+              rgba(30, 137, 115, 0.16));
+  border: 1px solid rgba(124, 227, 194, 0.35);
+  display: flex; align-items: center; gap: 18px; flex-wrap: wrap;
+}
+.result-check {
+  width: 40px; height: 40px; border-radius: 50%;
+  background: rgba(124, 227, 194, 0.25);
+  color: var(--brand);
+  display: grid; place-items: center;
+  flex-shrink: 0;
+}
+.result-body { flex: 1; min-width: 220px; }
+.result-body h3 { margin: 0 0 4px; font-size: 16px; }
+.result-body p { margin: 0; color: var(--ink-dim); font-size: 13.5px; }
+.result-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+.hidden { display: none !important; }
+
+.steps {
+  margin-top: 48px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+.step {
+  background: rgba(255,255,255,0.035);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 20px;
+  transition: border-color 0.2s, transform 0.2s;
+}
+.step:hover { border-color: rgba(124, 227, 194, 0.35); transform: translateY(-2px); }
+.step-num {
+  font-size: 12px; letter-spacing: 2px; color: var(--brand);
+  font-weight: 700; display: block; margin-bottom: 8px;
+}
+.step h4 { margin: 0 0 6px; font-size: 15px; color: var(--ink); }
+.step p { margin: 0; font-size: 13.5px; color: var(--ink-dim); line-height: 1.55; }
+
+footer {
+  position: relative; z-index: 1;
+  padding: 26px 32px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 12px;
+  border-top: 1px solid var(--border);
+}
+
+@media (max-width: 720px) {
+  main { padding: 36px 18px 60px; }
+  .hero h1 { font-size: 34px; }
+  .lede { font-size: 15px; }
+  .steps { grid-template-columns: 1fr; }
+  .topbar { padding: 14px 18px; }
+  .brand em { display: none; }
+  .result { flex-direction: column; align-items: stretch; text-align: center; }
+  .result-actions { justify-content: center; }
+}
+  </style>
+</head>
+<body>
+  <div class="bg-orb orb-1"></div>
+  <div class="bg-orb orb-2"></div>
+  <div class="bg-orb orb-3"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">
+        <svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true">
+          <defs>
+            <linearGradient id="lg" x1="0" x2="1" y1="0" y2="1">
+              <stop offset="0" stop-color="#7ce3c2"/>
+              <stop offset="1" stop-color="#3aa38c"/>
+            </linearGradient>
+          </defs>
+          <path d="M6 22 L14 10 L18 16 L26 6" fill="none" stroke="url(#lg)"
+                stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="26" cy="6" r="2.5" fill="#7ce3c2"/>
+        </svg>
+      </span>
+      <div>
+        <strong>{{ brand }}</strong>
+        <em>{{ tagline }}</em>
+      </div>
+    </div>
+
+    <div class="status">
+      {% if provider == 'gemini' %}
+        <span class="chip chip-ok" title="{{ model }}">
+          <span class="dot"></span> Gemini connected
+        </span>
+      {% elif provider == 'claude' %}
+        <span class="chip chip-ok" title="{{ model }}">
+          <span class="dot"></span> Claude connected
+        </span>
+      {% else %}
+        <span class="chip chip-warn">
+          Heuristic mode · add GEMINI_API_KEY for full extraction
+        </span>
+      {% endif %}
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <span class="badge">AI · Equity Research Automation</span>
+      <h1>
+        From <span class="grad">earnings PDF</span><br>
+        to research-desk <span class="grad">report</span>.
+      </h1>
+      <p class="lede">
+        Drop any company's press release, investor deck or CSV.
+        Gemini reads it, drafts the narrative, plots the charts, and
+        hands you a Geojit-style PDF in about a minute.
+      </p>
+    </section>
+
+    <section class="glass card">
+      <form id="genForm" enctype="multipart/form-data" novalidate>
+        <div class="field">
+          <label for="company_name">Company</label>
+          <input type="text" id="company_name" name="company_name"
+                 placeholder="L&amp;T Technology Services" autocomplete="off"
+                 required>
+        </div>
+
+        <div class="field">
+          <label for="files">Context document</label>
+          <div id="drop" class="drop">
+            <input type="file" id="files" name="files" multiple
+                   accept=".pdf,.txt,.csv,.json,.md" required>
+            <div class="drop-inner">
+              <svg viewBox="0 0 24 24" width="34" height="34"
+                   fill="none" stroke="currentColor" stroke-width="1.8"
+                   stroke-linecap="round" stroke-linejoin="round"
+                   aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="17 8 12 3 7 8"/>
+                <line x1="12" y1="3" x2="12" y2="15"/>
+              </svg>
+              <p><strong>Drop files</strong> or click to browse</p>
+              <p class="hint">{{ allowed }} · up to {{ max_upload_mb }} MB</p>
+            </div>
+            <ul id="filelist" class="filelist"></ul>
+          </div>
+        </div>
+
+        <div class="submit-row">
+          <button type="submit" id="submitBtn">
+            <span class="btn-label">Generate report</span>
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none"
+                 stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
+                 stroke-linejoin="round" aria-hidden="true">
+              <line x1="5" y1="12" x2="19" y2="12"/>
+              <polyline points="12 5 19 12 12 19"/>
+            </svg>
+          </button>
+          <div id="status" class="status-line"></div>
+        </div>
+      </form>
+
+      <div id="result" class="result hidden">
+        <div class="result-check">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none"
+               stroke="currentColor" stroke-width="2.4" stroke-linecap="round"
+               stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        </div>
+        <div class="result-body">
+          <h3>Report ready for <span id="rCompany"></span></h3>
+          <p>Extracted with <strong id="rMode"></strong>.</p>
+        </div>
+        <div class="result-actions">
+          <a id="downloadBtn" class="btn primary" href="#" download>
+            Download PDF
+          </a>
+          <a id="metaLink" class="btn ghost" href="#" target="_blank">
+            View metadata
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="steps">
+      <div class="step">
+        <span class="step-num">01</span>
+        <h4>Ingest</h4>
+        <p>PDF · CSV · TXT · JSON · MD — all parsed into one working corpus.</p>
+      </div>
+      <div class="step">
+        <span class="step-num">02</span>
+        <h4>Extract</h4>
+        <p>{{ 'Gemini' if provider == 'gemini' else 'Claude' if provider == 'claude' else 'Any LLM' }} returns a strict, validated JSON schema of the note.</p>
+      </div>
+      <div class="step">
+        <span class="step-num">03</span>
+        <h4>Render</h4>
+        <p>ReportLab paints the JSON onto the Geojit-style template.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>{{ brand }} · Built for the Bull AI Software Engineer Assessment</span>
+  </footer>
+
+  <script>
+(() => {
+  const form = document.getElementById("genForm");
+  const drop = document.getElementById("drop");
+  const fileInput = document.getElementById("files");
+  const fileList = document.getElementById("filelist");
+  const submitBtn = document.getElementById("submitBtn");
+  const btnLabel = submitBtn.querySelector(".btn-label");
+  const status = document.getElementById("status");
+  const result = document.getElementById("result");
+  const rCompany = document.getElementById("rCompany");
+  const rMode = document.getElementById("rMode");
+  const downloadBtn = document.getElementById("downloadBtn");
+  const metaLink = document.getElementById("metaLink");
+
+  const MODE_LABEL = {
+    gemini: "Google Gemini",
+    claude: "Anthropic Claude",
+    heuristic: "Heuristic parser (add an LLM API key for full narrative)",
+  };
+
+  function renderFiles(files) {
+    fileList.innerHTML = "";
+    Array.from(files).forEach((f) => {
+      const li = document.createElement("li");
+      const kb = f.size < 1024 * 1024
+        ? `${(f.size / 1024).toFixed(1)} KB`
+        : `${(f.size / (1024 * 1024)).toFixed(2)} MB`;
+      li.textContent = `${f.name} · ${kb}`;
+      fileList.appendChild(li);
+    });
+  }
+
+  fileInput.addEventListener("change", () => renderFiles(fileInput.files));
+
+  ["dragenter", "dragover"].forEach((ev) =>
+    drop.addEventListener(ev, (e) => {
+      e.preventDefault();
+      drop.classList.add("dragging");
+    })
+  );
+  ["dragleave", "drop"].forEach((ev) =>
+    drop.addEventListener(ev, (e) => {
+      e.preventDefault();
+      drop.classList.remove("dragging");
+    })
+  );
+  drop.addEventListener("drop", (e) => {
+    if (e.dataTransfer.files.length) {
+      fileInput.files = e.dataTransfer.files;
+      renderFiles(fileInput.files);
+    }
+  });
+
+  function setStatus(msg, cls = "", spinner = false) {
+    status.className = "status-line" + (cls ? " " + cls : "");
+    status.innerHTML = spinner
+      ? `<span class="spinner"></span> ${msg}`
+      : msg;
+  }
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const company = document.getElementById("company_name").value.trim();
+    if (!company) {
+      setStatus("Please enter a company name.", "err");
+      return;
+    }
+    if (!fileInput.files.length) {
+      setStatus("Attach at least one document.", "err");
+      return;
+    }
+
+    const fd = new FormData();
+    fd.append("company_name", company);
+    Array.from(fileInput.files).forEach((f) => fd.append("files", f));
+
+    submitBtn.disabled = true;
+    btnLabel.textContent = "Working…";
+    setStatus("Extracting figures, drafting narrative, laying out charts…", "", true);
+    result.classList.add("hidden");
+
+    try {
+      const res = await fetch("/api/generate", { method: "POST", body: fd });
+      if (!res.ok) {
+        let msg = "Generation failed.";
+        try {
+          const j = await res.json();
+          msg = j.detail || msg;
+        } catch (_) {}
+        throw new Error(msg);
+      }
+      const data = await res.json();
+      rCompany.textContent = data.company_name;
+      rMode.textContent = MODE_LABEL[data.extraction_mode] || data.extraction_mode;
+      downloadBtn.href = data.download_url;
+      metaLink.href = data.metadata_url;
+      result.classList.remove("hidden");
+      setStatus("Report ready.", "ok");
+    } catch (err) {
+      setStatus(err.message, "err");
+    } finally {
+      submitBtn.disabled = false;
+      btnLabel.textContent = "Generate report";
+    }
+  });
+})();
+  </script>
+</body>
+</html>
